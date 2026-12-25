@@ -1,0 +1,14 @@
+services:
+  redis: {image: "redis:7-alpine"}
+  app: &app
+    build: .
+    ports: ["3000:3000"]
+    volumes: ["data:/data"]
+    environment: &env {REDIS_URL: "redis://redis:6379", JWT_SECRET: "${JWT_SECRET:?set JWT_SECRET}", LLM_API_KEY: "${LLM_API_KEY:-}"}
+    depends_on: [redis]
+  app2:
+    <<: *app
+    ports: ["3001:3000"]
+    environment: {<<: *env, SIMULATOR: "0"}
+    depends_on: [redis, app]
+volumes: {data: {}}
